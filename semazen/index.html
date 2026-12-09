@@ -57,7 +57,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
   <button type="button" id="mic" aria-pressed="false" hidden>Ortamı dinle</button>
   <button type="button" id="std">Standart hız</button>
   <button type="button" id="full">Tam ekran</button>
-  <a class="file apk" href="Semazen.apk" download="Semazen.apk">Android duvar kağıdını indir (APK)</a>
+  <a class="file apk" href="Semazen.apk?v=1.3" download="Semazen (1.3).apk">Android duvar kağıdını indir (1.3)</a>
  </div>
  <div id="note" role="status"></div>
 </form>
@@ -67,7 +67,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 {
 const $=id=>document.getElementById(id), TAU=Math.PI*2, clamp=(x,a,b)=>Math.min(b,Math.max(a,x)), mix=(a,b,t)=>a+(b-a)*t;
 const STD=28;                       // standart hız, devir/dk
-const S={base:STD,follow:.75,rpm:6,spin:0,flare:.05,flareV:0,twist:0,twistV:0,wave:0,wind:0,beat:0,energy:0,t:0,playing:false};
+const S={base:STD,follow:.75,rpm:6,spin:0,flare:.05,flareV:0,twist:0,twistV:0,wave:0,wind:0,beat:0,energy:0,t:0,playing:false,sakin:false};
 try{const b=+localStorage.getItem('semazen.hiz'),f=localStorage.getItem('semazen.uyum');if(localStorage.getItem('semazen.hiz')!==null&&b>=0&&b<=80)S.base=b;if(f!==null)S.follow=clamp(+f,0,1)}catch(e){}
 
 /* ---------- kaligrafi dokuları ---------- */
@@ -399,24 +399,24 @@ function audio(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)
 const note=t=>{$('note').textContent=t||''};
 const M={hi:.12,e:0,flux:.5,last:0,gap:[],tempo:0};
 function listen(dt){                 // ses > enerji (0..1), vuruş ve tempo
-  if(!S.playing||!an){S.energy+=(0-S.energy)*(1-Math.exp(-dt*1.2));return}
+  if(!S.playing||!an){S.energy*=Math.exp(-dt*2);return}
   an.getFloatTimeDomainData(buf);let s=0;for(let i=0;i<2048;i+=2)s+=buf[i]*buf[i];const L=Math.sqrt(s/1024);
   an.getByteFrequencyData(freq);let fx=0;for(let i=1;i<260;i++){const d=freq[i]-prevF[i];if(d>0)fx+=d*(i<24?2.4:1)}prevF.set(freq);fx/=255*60;
-  M.hi=Math.max(M.hi+Math.max(0,L-M.hi)*Math.min(1,dt*6),M.hi*(1-dt*.012),.03);
-  const e=L<.004?0:clamp(1+20*Math.log10(L/M.hi)/19,0,1);
+  M.hi=Math.max(M.hi+Math.max(0,L-M.hi)*Math.min(1,dt*6),M.hi*(1-dt*.012),mode==='mic'?.06:.03);
+  const e=L<(mode==='mic'?.012:.004)?0:clamp(1+20*Math.log10(L/M.hi)/19,0,1);
   M.e+=(e-M.e)*(1-Math.exp(-dt*(e>M.e?2.2:1.0)));
   M.flux+=(fx-M.flux)*(1-Math.exp(-dt*1.5));
   if(fx>M.flux*1.7+.10&&S.t-M.last>.17){const g=S.t-M.last;M.last=S.t;if(g<1.6){M.gap.push(g);if(M.gap.length>10)M.gap.shift()}S.beat=Math.min(1,S.beat+.75);S.rpm+=.9*S.follow}
   if(M.gap.length>3){const m=[...M.gap].sort((a,b)=>a-b)[M.gap.length>>1];M.tempo+=(clamp((1/m-1)/3,0,1)-M.tempo)*(1-Math.exp(-dt*.6))}
-  if(S.t-M.last>2.5)M.tempo*=Math.exp(-dt*.6);
+  if(S.t-M.last>1.5){M.tempo*=Math.exp(-dt*1.5);M.gap.length=0}
   S.energy=clamp(M.e*.65+M.tempo*.45,0,1);
 }
 function silence(){if(el)el.pause();if(micS){micS.getTracks().forEach(t=>t.stop());micS=null}mode='';S.playing=false;ui()}
 function ui(){$('mic').setAttribute('aria-pressed',mode==='mic');$('fileBtn').classList.toggle('on',mode==='file');$('fileBtn').firstChild.nodeValue=mode==='file'?'Müziği değiştir':'Müzik seç';$('followRow').hidden=!mode;$('stop').hidden=mode!=='file'}
 $('stop').onclick=()=>{silence();note('')};
-function startMode(m){M.hi=.10;M.e=0;M.gap=[];mode=m;S.playing=true;ui();awake()}
+function startMode(m){M.hi=.10;M.e=0;M.gap=[];mode=m;S.playing=S.sakin=true;ui();awake()}
 $('file').onchange=ev=>{const fs=[...ev.target.files];if(!fs.length)return;silence();audio();list.forEach(x=>URL.revokeObjectURL(x.u));list=fs.map(f=>({n:f.name.replace(/\.[^.]+$/,''),u:URL.createObjectURL(f)}));li=0;
-  if(!el){el=new Audio();elSrc=ac.createMediaElementSource(el);elSrc.connect(bus);el.onended=()=>play((li+1)%list.length);el.onerror=()=>{if(mode==='file'){silence();note('Bu dosya çalınamadı, başka bir müzik dene.')}}}
+  if(!el){el=new Audio();elSrc=ac.createMediaElementSource(el);elSrc.connect(bus);el.onended=()=>{if(li+1<list.length)play(li+1);else{silence();note('Müzik bitti.')}};el.onpause=()=>{if(mode==='file'&&!el.ended)S.playing=false};el.onplaying=()=>{if(mode==='file')S.playing=true};el.onerror=()=>{if(mode==='file'){silence();note('Bu dosya çalınamadı, başka bir müzik dene.')}}}
   play(0);ev.target.value=''};
 function play(i){li=i;el.src=list[i].u;startMode('file');note(list.length>1?`${list[i].n} (${i+1}/${list.length})`:list[i].n);el.play().catch(()=>{silence();note('Bu dosya çalınamadı, başka bir müzik dene.')})}
 $('mic').onclick=async()=>{if(mode==='mic'){silence();note('');return}silence();audio();try{micS=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});ac.createMediaStreamSource(micS).connect(an);startMode('mic');note('Çevredeki müziği dinliyor.')}catch(e){note('Mikrofona izin verilmedi.')}};
@@ -426,8 +426,8 @@ $('mic').onclick=async()=>{if(mode==='mic'){silence();note('');return}silence();
 const bar=i=>i.style.setProperty('--p',(i.value-i.min)/(i.max-i.min)*100+'%');
 function show(){$('speed').value=S.base;$('speedOut').textContent=Math.round(S.base)+' devir/dk';$('follow').value=S.follow*100;$('followOut').textContent='%'+Math.round(S.follow*100);bar($('speed'));bar($('follow'));
   try{localStorage.setItem('semazen.hiz',S.base);localStorage.setItem('semazen.uyum',S.follow)}catch(e){}}
-$('speed').oninput=e=>{S.base=+e.target.value;show();wake()};$('follow').oninput=e=>{S.follow=e.target.value/100;show();wake()};
-$('std').onclick=()=>{S.base=STD;show()};
+$('speed').oninput=e=>{S.base=+e.target.value;if(!mode)S.sakin=false;show();wake()};$('follow').oninput=e=>{S.follow=e.target.value/100;show();wake()};
+$('std').onclick=()=>{S.base=STD;if(!mode)S.sakin=false;show()};
 $('full').onclick=async()=>{awake();try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){note('Tam ekran burada açılmıyor, sayfayı kendi sekmesinde aç.')}};
 document.onfullscreenchange=()=>{$('full').textContent=document.fullscreenElement?'Tam ekrandan çık':'Tam ekran'};
 $('panel').onsubmit=e=>e.preventDefault();
@@ -459,8 +459,8 @@ function embers(dt,om){
   ePA.needsUpdate=eAA.needsUpdate=true}
 function step(dt){
   S.t+=dt;listen(dt);S.beat*=Math.exp(-dt*4.2);
-  const tgt=S.playing?S.base*(1+S.follow*(-.62+1.75*S.energy)):S.base*(1+.04*Math.sin(S.t*.37));
-  const was=S.rpm;S.rpm+=(tgt-S.rpm)*(1-Math.exp(-dt/(tgt>S.rpm?.9:1.5)));
+  const tgt=S.playing||S.sakin?S.base*(1+S.follow*(-.60+1.72*S.energy)):S.base*(1+.04*Math.sin(S.t*.37));
+  const was=S.rpm;S.rpm+=(tgt-S.rpm)*(1-Math.exp(-dt/(tgt>S.rpm?.9:1.2)));
   const om=S.rpm*TAU/60;S.spin+=om*dt;S.wave+=om*.42*dt+.05*dt;S.wind+=om*.5*dt;
   const f=S.rpm*S.rpm/(S.rpm*S.rpm+15.5*15.5),h=Math.min(dt,.034);
   S.flareV+=((f-S.flare)*16-S.flareV*3.4)*h;S.flare=clamp(S.flare+S.flareV*h,0,1.06);
