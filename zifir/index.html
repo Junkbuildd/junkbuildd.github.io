@@ -21,7 +21,7 @@ html,body{height:100%;margin:0;background:#000;color:#eee6d8;overflow:hidden;fon
 #kay section{background:linear-gradient(transparent 62%,#000 82%);flex:0 0 100%;min-width:0;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;justify-content:flex-end;padding:20px max(24px,env(safe-area-inset-right,0px)) calc(96px + env(safe-area-inset-bottom,0px)) max(24px,env(safe-area-inset-left,0px));text-align:center}
 #kay h2{margin:0;font-size:28px;line-height:1.1;font-weight:500}
 #kay p{margin:6px auto 0;max-width:34em;color:#b9b0a2;text-wrap:balance}
-#sema{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));right:18px;padding:10px 16px;border:1px solid #4a453d;border-radius:999px;color:#eee6d8;text-decoration:none;font-size:16px}#sema:hover{border-color:#b9b0a2}#sema:focus-visible{outline:2px solid #eee6d8;outline-offset:3px}
+#ust{position:fixed;top:calc(18px + env(safe-area-inset-top,0px));left:14px;right:14px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}#ust a{pointer-events:auto;white-space:nowrap;background:#000;padding:10px 16px;border:1px solid #4a453d;border-radius:999px;color:#eee6d8;text-decoration:none;font-size:16px}#ust a:hover{border-color:#b9b0a2}#ust a:focus-visible{outline:2px solid #eee6d8;outline-offset:3px}
 #alt{position:fixed;left:0;right:0;bottom:calc(22px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;align-items:center;gap:10px}
 #alt button{width:48px;height:48px;border:1px solid #4a453d;border-radius:50%;background:#000;color:#eee6d8;display:grid;place-items:center;cursor:pointer;padding:0}
 #alt button[hidden]{display:none}#alt button.dgm{width:auto;height:auto;border-radius:999px;padding:9px 18px;display:inline-flex}#alt button.dgm[hidden]{display:none}#alt button:hover{border-color:#b9b0a2}#alt button:focus-visible,#kay:focus-visible{outline:2px solid #eee6d8;outline-offset:3px}
@@ -47,7 +47,7 @@ html,body{height:100%;margin:0;background:#000;color:#eee6d8;overflow:hidden;fon
 <section><h2>Ahtapot</h2><p>Kolları kıvrılıp açılarak derinde süzülür. Dokununca parlar.</p></section>
 <section><h2>Balık Sürüsü</h2><p>Yüzlerce balık birlikte akar, müzikle hızlanır. Dokununca kaçışıp yeniden toplanır.</p></section>
 </main>
-<a id="sema" href="../semazen/">Semazen</a>
+<nav id="ust"><a href="../semazen/Semazen.apk?v=1.4" download="Semazen (1.4).apk">Uygulamayı indir (1.4)</a><a href="../semazen/">Semazen</a></nav>
 <div id="alt"><button id="on" aria-label="Önceki"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><span id="say">1 / 8</span><button id="so" aria-label="Sonraki"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><label class="dgm" id="mset">Müzik seç<input id="muzik" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.flac"></label><button class="dgm" id="mdur" type="button" hidden>Durdur</button></div><div id="mnot" role="status"></div>
 <script>
 {
