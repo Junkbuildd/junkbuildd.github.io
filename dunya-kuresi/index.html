@@ -7051,6 +7051,9 @@ void main(){
       case "gorunum":
         state.genel || applyPreset(state.grade, +m.v);
         break;
+      case "tap":
+        Number.isFinite(m.lat) && Number.isFinite(m.lng) && Math.abs(m.lat) <= 90 && emit("globeClick", { lat: m.lat, lng: (m.lng + 540) % 360 - 180 });
+        break;
       case "quiz": {
         let t = topic();
         if (!t || state.genel) break;
