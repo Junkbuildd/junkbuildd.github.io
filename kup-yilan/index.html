@@ -3005,10 +3005,10 @@ const storeJ = {
 // ---- ilerleme: toplanan meyveler yeni yılan ve küplerin kilidini açar
 const SKIN_UNLOCK = [0, 0, 25, 50, 80, 120, 165, 215, 270, 330];
 const CUBE_UNLOCK = { 'Orman': 0, 'Çimen': 0, 'Satranç': 0, 'Pastel': 0, 'Kış': 20, 'Çöl': 45, 'Sonbahar': 75, 'Zeka Küpü': 110, 'Karo': 145, 'Ahşap': 185, 'Neon': 230, 'Kar': 280 };
-const cubeReq = i => CUBE_UNLOCK[CUBES[i].name] || 0;
+const cubeReq = i => 0; // TEST: tüm küpler açık
 let xp = store.get('kupYilanXP', -1);
 if (xp < 0) { xp = (store.get('kupYilanBest', 0) || 0) * 2; store.set('kupYilanXP', xp); }
-const skinUnlocked = i => xp >= SKIN_UNLOCK[i];
+const skinUnlocked = i => true; // TEST: tüm yılanlar açık
 const cubeUnlocked = i => xp >= cubeReq(i);
 function addXP(n) {
   const before = xp;
