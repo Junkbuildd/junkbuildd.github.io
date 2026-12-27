@@ -14,3 +14,12 @@ Film, dizi, kitap, oyun, müzik, spor ve genel kültür üzerine zamana karşı 
 Bir soruyu düzeltmek için `veri/` içinde metnini ara ve değiştir. Paket kimliklerini değiştirme; oyuncuların kayıtlı puanları onlara bağlı.
 
 Yerelde denemek için: `python3 -m http.server`
+
+## Takma ad, sıralama ve bildirimler
+
+Supabase projesi: `BilgiArenasi`. Oyuncu yalnızca takma ad yazar; adın gizli anahtarını tarayıcı üretip saklar.
+
+- `oyuncu`, `sonuc`, `bildirim` tabloları tarayıcıdan doğrudan okunamaz.
+- `arena` işlevi takma adı kaydeder, puanı `veri/` içindeki cevaplardan yeniden hesaplar ve takma adı siler. Soru seçimi `oyun.js` içindeki `tohum()` ve `sec()` ile aynı kalmalı.
+- Sıralamada her yarışmanın yalnızca ilk sonucu sayılır. Karışık yarışma sayılmaz.
+- Hatalı soru bildirimleri `bildirim` tablosuna düşer.
