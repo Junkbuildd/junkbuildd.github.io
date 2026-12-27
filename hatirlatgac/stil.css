@@ -184,3 +184,10 @@ footer p{max-width:80ch}
 @keyframes kay{to{transform:translateY(-50%)}}
 @media(max-width:760px){.duvar{margin-top:30px;height:200px;column-gap:10px;transform:rotate(-5deg) scale(1.1);transform-origin:50% 50%}.duvar a{margin-bottom:10px}.sut{margin-top:-20px}}
 @media(max-width:760px){.afis .ic>div:first-child{position:relative;z-index:1;background:var(--ana);box-shadow:0 0 0 30px var(--ana)}.duvar{margin-top:32px;height:210px}}
+
+/* paylaşım kartı */
+.krt{border:0;border-radius:20px;padding:18px;background:var(--bg);color:var(--ink);width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+.krt::backdrop{background:rgba(12,10,30,.72)}
+.kri{display:grid;place-items:center;min-height:200px}.kri img{width:auto;max-width:100%;max-height:calc(100dvh - 250px);border-radius:14px;box-shadow:0 0 0 1px var(--line)}
+.krt .dgs{margin-top:14px}.krt .dg{flex:1 1 150px;padding-inline:12px;font-size:16px}
+.kpt{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(18,12,40,.72);color:#fff;font-size:18px}
