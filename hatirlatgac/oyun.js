@@ -80,16 +80,18 @@ const BIR={film:['film','filmden'],'turk-filmi':['film','filmden'],'yabanci-dizi
 const adet=k=>k.say.length+' '+BIR[k.id][0];
 
 /* ---------- sayfalar ---------- */
-const VITRIN=['imdb-1','minecraft','breakingbad','hababam','uzay','kitap-4','queen','got','imdb-6'];
+// ana sayfada kayan üç sütun
+const VITRIN=[['imdb-1','hababam','queen','kitap-13','shrek'],['minecraft','uzay','got','kitap-3','formula1'],['breakingbad','kitap-4','imdb-6','ezel','imdb-2']];
 function anaSayfa(){
   const b=eniyi(),top=P.reduce((a,p)=>a+nsoru(p),0),gb=b['gun-'+bugun()+':0'];
   ana.innerHTML=`<section class="afis renk"><div class="ic"><div><p class="slg">Sorgaçlı izlengeç, okurgaçlı bilgeç</p><h1>İzledin, okudun. Peki aklında ne kaldı?</h1>
   <p>${P.length} konuda ${sayi(top)} soru. Her soruda saat yeniden başlar: hem hatırla, hem hızlı ol.</p>
   <div class="dgs"><a class="dg ak" href="#/gunun">Günün yarışması${gb!=null?` · ${gb}`:''}</a><a class="dg ci" href="#/karisik">Karışık 10 soru</a></div></div>
-  <div class="duvar" aria-hidden="true">${VITRIN.filter(i=>ID[i]).map(i=>`<a tabindex="-1" href="#/paket/${i}" style="background:${ID[i].c}"><img data-p="${i}" alt="" style="visibility:hidden"></a>`).join('')}</div></div></section>
+  <div class="duvar" aria-hidden="true">${VITRIN.map(v=>{const l=v.filter(i=>ID[i]);return `<div class="sut">${[...l,...l].map(i=>`<a tabindex="-1" href="#/paket/${i}" style="background:${ID[i].c}"><img data-p="${i}" alt="" style="visibility:hidden"></a>`).join('')}</div>`}).join('')}</div></div></section>
   <div class="ic"><section><div class="bas"><h2>Kategoriler</h2></div><div class="katlar">${KAT.map(k=>{const l=k.say,d=l.filter(p=>bitti(p,b)).length;return `<a href="#/${k.id}" style="--c:${k.c}" aria-label="${esc(k.ad)}, ${adet(k)}">${resimKat(k.id)}<span>${adet(k)}${d?`, ${d} tamam`:''}</span><i class="cub"><i style="width:${d/l.length*100}%"></i></i></a>`}).join('')}</div></section>
   ${KAT.map(k=>`<section class="bol"><div class="bas"><h2>${esc(k.ad)}</h2><a href="#/${k.id}">Hepsi (${k.say.length})</a></div><div class="sira">${k.l.slice(0,12).map(p=>kart(p,b,k.alt)).join('')}</div></section>`).join('')}</div>`;
-  resimler(ana);
+  $$('.duvar img',ana).forEach(resimle);
+  $$('.sira',ana).forEach(resimler);
 }
 
 const suz={};
