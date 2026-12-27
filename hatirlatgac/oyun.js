@@ -71,9 +71,13 @@ async function siraKoy(el,tur,deger,n,bos){el.innerHTML='<p class="say">Sıralam
 
 /* ---------- parçalar ---------- */
 const nsoru=p=>p.lv.reduce((a,l)=>a+l[1],0);
-function kart(p,b){const t=p.lv.map((_,k)=>b[p.id+':'+k]).filter(x=>x!=null),m=t.length?Math.max(...t):null;
-  return `<a class="ks" href="#/paket/${p.id}"><span class="kp" style="--c:${p.c}"><img data-p="${p.id}" alt="" style="visibility:hidden">${m!=null?`<span class="pn">${m} puan</span>`:''}</span><span class="ad">${esc(p.t)}</span><small>${esc(p.s)}</small></a>`}
+function kart(p,b,alt){const t=p.lv.map((_,k)=>b[p.id+':'+k]).filter(x=>x!=null),m=t.length?Math.max(...t):null;
+  return `<a class="ks" href="#/paket/${p.id}"><span class="kp" style="--c:${p.c}"><img data-p="${p.id}" alt="" style="visibility:hidden">${m!=null?`<span class="pn">${m} puan</span>`:''}</span><span class="ad">${esc(p.t)}</span><small>${esc(alt?.[p.id]||p.s)}</small></a>`}
 const resimKat=(k,s='')=>`<img src="kapak/kat/${k}.svg" alt="" ${s}>`;
+
+// kategoride sayılan şeyin adı ve -den hâli
+const BIR={film:['film','filmden'],'turk-filmi':['film','filmden'],'yabanci-dizi':['dizi','diziden'],'turk-dizisi':['dizi','diziden'],kitap:['kitap','kitaptan'],oyun:['oyun','oyundan'],animasyon:['yapım','yapımdan'],muzik:['konu','konudan'],spor:['konu','konudan'],'genel-kultur':['konu','konudan']};
+const adet=k=>k.say.length+' '+BIR[k.id][0];
 
 /* ---------- sayfalar ---------- */
 const VITRIN=['imdb-1','minecraft','breakingbad','hababam','uzay','kitap-4','queen','got','imdb-6'];
@@ -83,28 +87,28 @@ function anaSayfa(){
   <p>${P.length} konuda ${sayi(top)} soru. Her soruda saat yeniden başlar: hem hatırla, hem hızlı ol.</p>
   <div class="dgs"><a class="dg ak" href="#/gunun">Günün yarışması${gb!=null?` · ${gb}`:''}</a><a class="dg ci" href="#/karisik">Karışık 10 soru</a></div></div>
   <div class="duvar" aria-hidden="true">${VITRIN.filter(i=>ID[i]).map(i=>`<a tabindex="-1" href="#/paket/${i}" style="background:${ID[i].c}"><img data-p="${i}" alt="" style="visibility:hidden"></a>`).join('')}</div></div></section>
-  <div class="ic"><section><div class="bas"><h2>Kategoriler</h2></div><div class="katlar">${KAT.map(k=>{const l=k.l,d=l.filter(p=>bitti(p,b)).length;return `<a href="#/${k.id}" style="--c:${k.c}" aria-label="${esc(k.ad)}, ${l.length} paket">${resimKat(k.id)}<span>${l.length} paket${d?`, ${d} tamam`:''}</span><i class="cub"><i style="width:${d/l.length*100}%"></i></i></a>`}).join('')}</div></section>
-  ${KAT.map(k=>`<section class="bol"><div class="bas"><h2>${esc(k.ad)}</h2><a href="#/${k.id}">Hepsi (${k.l.length})</a></div><div class="sira">${k.l.slice(0,12).map(p=>kart(p,b)).join('')}</div></section>`).join('')}</div>`;
+  <div class="ic"><section><div class="bas"><h2>Kategoriler</h2></div><div class="katlar">${KAT.map(k=>{const l=k.say,d=l.filter(p=>bitti(p,b)).length;return `<a href="#/${k.id}" style="--c:${k.c}" aria-label="${esc(k.ad)}, ${adet(k)}">${resimKat(k.id)}<span>${adet(k)}${d?`, ${d} tamam`:''}</span><i class="cub"><i style="width:${d/l.length*100}%"></i></i></a>`}).join('')}</div></section>
+  ${KAT.map(k=>`<section class="bol"><div class="bas"><h2>${esc(k.ad)}</h2><a href="#/${k.id}">Hepsi (${k.say.length})</a></div><div class="sira">${k.l.slice(0,12).map(p=>kart(p,b,k.alt)).join('')}</div></section>`).join('')}</div>`;
   resimler(ana);
 }
 
 const suz={};
 function katSayfa(k){
-  const b=eniyi(),f=suz[k.id]??={raf:'',sira:'',durum:'',n:48},d=k.l.filter(p=>bitti(p,b)).length,R=RAF[k.id]||[],yil=k.id==='film';
-  ana.innerHTML=`<div class="kat"><section class="band renk"><div class="ic"><div><h1>${esc(k.ad)}</h1><p class="bil">${k.l.length} paket, ${sayi(k.l.reduce((a,p)=>a+nsoru(p),0))} soru${d?`. ${d} tanesini tamamladın`:''}</p>
-  <div class="dgs"><a class="dg ak" href="#/karisik/${k.id}">Karışık 10 soru</a><button class="dg ci" id="rs">Rastgele paket</button></div></div>${resimKat(k.id,'class="res"')}</div></section>
+  const b=eniyi(),f=suz[k.id]??={raf:'',sira:'',durum:'',n:48},d=k.say.filter(p=>bitti(p,b)).length,R=RAF[k.id]||[],yil=k.id==='film';
+  ana.innerHTML=`<div class="kat"><section class="band renk"><div class="ic"><div><h1>${esc(k.ad)}</h1><p class="bil">${adet(k)}, ${sayi(k.l.reduce((a,p)=>a+nsoru(p),0))} soru${d?`. ${d} tanesini tamamladın`:''}</p>
+  <div class="dgs"><a class="dg ak" href="#/karisik/${k.id}">Karışık 10 soru</a><button class="dg ci" id="rs">Rastgele ${BIR[k.id][0]}</button></div></div>${resimKat(k.id,'class="res"')}</div></section>
   <div class="ic" style="padding-top:0"><div class="suz">${R.length?`<div class="cip" role="group" aria-label="Alt raflar"><button data-r="">Hepsi</button>${R.map(([i,a])=>`<button data-r="${i}">${esc(a)}</button>`).join('')}</div>`:''}
   <div class="sec"><select id="sr" aria-label="Sıralama"><option value="">${yil||k.id==='kitap'?'Liste sırası':'Önerilen sıra'}</option><option value="ad">Ada göre</option>${yil?'<option value="yeni">Yeniden eskiye</option><option value="eski">Eskiden yeniye</option>':''}${k.id==='kitap'?'<option value="yazar">Yazara göre</option>':''}</select>
-  <select id="dr" aria-label="Durum"><option value="">Tüm paketler</option><option value="yok">Oynamadıklarım</option><option value="var">Oynadıklarım</option></select></div></div>
+  <select id="dr" aria-label="Durum"><option value="">Hepsi</option><option value="yok">Oynamadıklarım</option><option value="var">Oynadıklarım</option></select></div></div>
   <p class="say" id="say" aria-live="polite"></p><div class="izg" id="izg"></div><div class="dah" id="dah"></div></div></div>`;
   const yz=p=>p.s.replace(/^#\d+ · /,''),y=p=>+(p.s.match(/(\d{4})$/)||[0,2003])[1];
   const liste=()=>{let l=k.l.filter(p=>(!f.raf||p.r.includes(f.raf))&&(!f.durum||(f.durum==='var')===basladi(p,b)));
     if(f.sira==='ad')l.sort((a,c)=>a.t.localeCompare(c.t,'tr'));if(f.sira==='yazar')l.sort((a,c)=>yz(a).localeCompare(yz(c),'tr')||a.t.localeCompare(c.t,'tr'));
     if(f.sira==='yeni')l.sort((a,c)=>y(c)-y(a));if(f.sira==='eski')l.sort((a,c)=>y(a)-y(c));return l};
   const ciz=()=>{const l=liste();$$('[data-r]',ana).forEach(x=>x.setAttribute('aria-pressed',x.dataset.r===f.raf));$('#sr').value=f.sira;$('#dr').value=f.durum;
-    $('#say').textContent=l.length===k.l.length?'':l.length+' paket';$('#say').hidden=l.length===k.l.length||!l.length;$('#rs').disabled=!l.length;
-    $('#izg').innerHTML=l.slice(0,f.n).map(p=>kart(p,b)).join('');
-    $('#dah').innerHTML=!l.length?'<div class="bos">Bu süzgeçte paket yok.<br><button class="dg so" id="tmz">Süzgeci temizle</button></div>':l.length>f.n?`<button class="dg so" id="dh">Daha fazla göster (${l.length-f.n})</button>`:'';
+    $('#say').textContent=l.length===k.l.length?'':l.length+' '+BIR[k.id][0];$('#say').hidden=l.length===k.l.length||!l.length;$('#rs').disabled=!l.length;
+    $('#izg').innerHTML=l.slice(0,f.n).map(p=>kart(p,b,k.alt)).join('');
+    $('#dah').innerHTML=!l.length?'<div class="bos">Bu seçimde bir şey yok.<br><button class="dg so" id="tmz">Süzgeci temizle</button></div>':l.length>f.n?`<button class="dg so" id="dh">Daha fazla göster (${l.length-f.n})</button>`:'';
     resimler($('#izg'))};
   ana.firstChild.onclick=e=>{const r=e.target.closest('[data-r]');if(r){f.raf=r.dataset.r;f.n=48;ciz()}
     if(e.target.id==='dh'){f.n+=48;ciz()}if(e.target.id==='tmz'){Object.assign(f,{raf:'',durum:''});ciz()}
@@ -118,7 +122,7 @@ function araSayfa(q){
   // adı aramayla başlayanlar önce
   const s0=w.join(' ');l.sort((a,c)=>sade(c.t).startsWith(s0)-sade(a.t).startsWith(s0));
   const g=KAT.map(k=>[k,l.filter(p=>p.k===k.id)]).filter(x=>x[1].length);
-  ana.innerHTML=`<div class="ic"><h1 class="bs1">${l.length?`“${esc(q)}” için ${l.length} paket`:`“${esc(q)}” için paket bulunamadı`}</h1>${l.length?g.map(([k,x])=>`<section class="bol" style="margin-top:28px"><div class="bas"><h2>${esc(k.ad)}</h2></div><div class="izg">${x.slice(0,60).map(p=>kart(p,b)).join('')}</div></section>`).join(''):`<p class="say" style="margin-top:12px">Adın bir bölümünü ya da yazarı, yönetmeni, yılı dene.</p><a class="dg" href="#/">Ana sayfaya dön</a>`}</div>`;
+  ana.innerHTML=`<div class="ic"><h1 class="bs1">${l.length?`“${esc(q)}” için ${l.length} sonuç`:`“${esc(q)}” için bir şey bulunamadı`}</h1>${l.length?g.map(([k,x])=>`<section class="bol" style="margin-top:28px"><div class="bas"><h2>${esc(k.ad)}</h2></div><div class="izg">${x.slice(0,60).map(p=>kart(p,b)).join('')}</div></section>`).join(''):`<p class="say" style="margin-top:12px">Adın bir bölümünü ya da yazarı, yönetmeni, yılı dene.</p><a class="dg" href="#/">Ana sayfaya dön</a>`}</div>`;
   resimler(ana);
 }
 
@@ -129,10 +133,10 @@ function paketSayfa(p){
   ana.innerHTML=`<section class="band pkt renk"><div class="ic"><div><a class="yol" href="#/${k.id}">← ${esc(k.ad)}</a><h1>${esc(p.t)}</h1><p class="bil">${esc(p.s)}</p>
   ${p.lv.length>1?`<div class="svy">${p.lv.map((l,j)=>`<button data-b="${j}">${esc(l[0])}<small>${puan(j)!=null?`En iyi: ${puan(j)}`:l[1]+' soru'}</small></button>`).join('')}</div>`:`<div class="dgs"><button class="dg ak" data-b="0">${puan(0)!=null?'Yeniden oyna':`Başla: ${p.lv[0][1]} soru`}</button><button class="dg ci" id="pay">Paylaş</button></div>${puan(0)!=null?`<p class="kur">En iyi puanın: <b>${puan(0)} / ${p.lv[0][1]*100}</b></p>`:''}`}
   <p class="kur">${KURAL}</p></div><img class="res" data-p="${p.id}" alt="" style="visibility:hidden"></div></section>
-  <div class="ic"><section class="dar"><div class="bas"><h2>En iyiler</h2><a href="#/siralama">Genel sıralama</a></div>${p.lv.length>1?`<div class="cip" style="margin-bottom:14px">${p.lv.map((l,j)=>`<button data-s="${j}">${esc(l[0])}</button>`).join('')}</div>`:''}<div id="eni"></div></section><section class="bol"><div class="bas"><h2>${ayni.length?`${esc(yz)} kitapları ve diğerleri`:'Sırada bunlar var'}</h2><a href="#/${k.id}">Hepsi (${k.l.length})</a></div><div class="sira">${[...ayni,...don].slice(0,12).map(x=>kart(x,b)).join('')}</div></section></div>`;
+  <div class="ic"><section class="dar"><div class="bas"><h2>En iyiler</h2><a href="#/siralama">Genel sıralama</a></div>${p.lv.length>1?`<div class="cip" style="margin-bottom:14px">${p.lv.map((l,j)=>`<button data-s="${j}">${esc(l[0])}</button>`).join('')}</div>`:''}<div id="eni"></div></section><section class="bol"><div class="bas"><h2>${ayni.length?`${esc(yz)} kitapları ve diğerleri`:'Sırada bunlar var'}</h2><a href="#/${k.id}">Hepsi (${k.say.length})</a></div><div class="sira">${[...ayni,...don].slice(0,12).map(x=>kart(x,b)).join('')}</div></section></div>`;
   resimler(ana);kume('veri',p.n).catch(()=>{});
   $$('[data-b]',ana).forEach(x=>x.onclick=()=>basla({ad:p.t,alt:p.lv.length>1?p.lv[+x.dataset.b][0]:'',c:p.c,im:p,anahtar:p.id+':'+x.dataset.b,yukle:()=>sorular(p,+x.dataset.b)},x));
-  const eni=j=>{$$('[data-s]',ana).forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===j));siraKoy($('#eni'),'test',p.id+':'+j,10,'Bu pakette henüz kimse sıralamaya girmedi. İlk sen ol.')};
+  const eni=j=>{$$('[data-s]',ana).forEach(x=>x.setAttribute('aria-pressed',+x.dataset.s===j));siraKoy($('#eni'),'test',p.id+':'+j,10,'Bu testte henüz kimse sıralamaya girmedi. İlk sen ol.')};
   $$('[data-s]',ana).forEach(x=>x.onclick=()=>eni(+x.dataset.s));eni(0);
   const y=$('#pay');if(y)y.onclick=()=>paylas(`${p.t} aklında ne kadar kalmış? Hatırlatgaç`,y);
 }
@@ -143,10 +147,10 @@ function sec(l,rnd,n=10){const r=[],a=l.slice();while(r.length<n&&a.length){cons
 function tohum(s){let a=2166136261;for(const c of s)a=Math.imul(a^c.charCodeAt(0),16777619);return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const topla=l=>Promise.all(l.map(async([p,k,q])=>[...(await sorular(p,k))[q],p.t,p.id]));
 function gunSayfa(){
-  const g=bugun(),ad=new Date().toLocaleDateString('tr',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Istanbul'}),r=tohum(g),l=KAT.flatMap(k=>sec(k.l,r,1)),b=eniyi()['gun-'+g+':0'];
+  const g=bugun(),ad=new Date().toLocaleDateString('tr',{day:'numeric',month:'long',year:'numeric',timeZone:'Europe/Istanbul'}),r=tohum(g),l=KAT.flatMap(k=>sec(P.filter(p=>p.k===k.id),r,1)),b=eniyi()['gun-'+g+':0'];
   hazir({ad:'Günün yarışması',bil:ad,not:'Her kategoriden bir soru. Bugün herkes aynı 10 soruyu görür, yarın yenileri gelir.',c:GUN,kat:'gun',b,anahtar:'gun-'+g+':0',alt:ad,yukle:()=>topla(l)});
 }
-function karSayfa(k){hazir({ad:k?`Karışık: ${k.ad}`:'Karışık yarışma',bil:k?`${k.l.length} paketten 10 soru`:`${P.length} paketten 10 soru`,not:'Her soru başka bir paketten gelir, her oynayışta sorular değişir. Karışık yarışma sıralamaya girmez.',c:k?k.c:KAR,kat:k?k.id:'karisik',anahtar:'mix'+(k?'-'+k.id:'')+':0',b:eniyi()['mix'+(k?'-'+k.id:'')+':0'],yukle:()=>topla(sec(k?k.l:P,Math.random))})}
+function karSayfa(k){hazir({ad:k?`Karışık: ${k.ad}`:'Karışık yarışma',bil:k?`${k.say.length} ${BIR[k.id][1]} 10 soru`:`${P.length} konudan 10 soru`,not:'Her soru başka bir konudan gelir, her oynayışta sorular değişir. Karışık yarışma sıralamaya girmez.',c:k?k.c:KAR,kat:k?k.id:'karisik',anahtar:'mix'+(k?'-'+k.id:'')+':0',b:eniyi()['mix'+(k?'-'+k.id:'')+':0'],yukle:()=>topla(sec(k?k.l:P,Math.random))})}
 function hazir(y){
   ana.innerHTML=`<section class="band pkt renk"><div class="ic"><div><a class="yol" href="#/">← Ana sayfa</a><h1>${esc(y.ad)}</h1><p class="bil">${esc(y.bil)}</p><div class="dgs"><button class="dg ak" id="bs">${y.b!=null?'Yeniden oyna':'Başla: 10 soru'}</button><button class="dg ci" id="pay">Paylaş</button></div>
   ${y.b!=null?`<p class="kur">En iyi puanın: <b>${y.b} / 1000</b></p>`:''}<p class="kur">${esc(y.not)} ${KURAL}</p></div>${resimKat(y.kat,'class="res"')}</div></section>
@@ -188,7 +192,7 @@ function sonuc(){
   document.body.classList.remove('oyun');window.scrollTo(0,0);baslik('Sonuç: '+y.ad);
   ana.innerHTML=`<section class="band son renk"><div class="ic"><p>${esc(y.ad)}${y.alt?' · '+esc(y.alt):''}</p><div class="p sayi">${pt} <small>/ ${M} puan</small></div><h1>${unvan(pt/M)}: ${ok} doğru, ${Q.length-ok} yanlış${rek?'. Yeni rekorun!':''}</h1>
   <div class="olc"><div><b>${ok*50}</b><span>Doğruluk puanı</span></div><div><b>${pt-ok*50}</b><span>Hız bonusu</span></div><div><b>${sure(tp)}</b><span>Toplam süre</span></div><div><b>${sn(tp/Q.length)}</b><span>Soru başına</span></div><div><b>${sn(sr[hz])}</b><span>En hızlı: ${hz+1}. soru</span></div></div>
-  <p class="srm" id="srm" aria-live="polite"></p><div class="dgs"><button class="dg ak" id="tk">${y.anahtar.startsWith('mix')?'Yeni 10 soru':'Tekrar oyna'}</button><button class="dg ci" id="pay">Sonucu paylaş</button><button class="dg ci" id="gr">${y.im?'Pakete dön':'Bitir'}</button></div></div></section>
+  <p class="srm" id="srm" aria-live="polite"></p><div class="dgs"><button class="dg ak" id="tk">${y.anahtar.startsWith('mix')?'Yeni 10 soru':'Tekrar oyna'}</button><button class="dg ci" id="pay">Sonucu paylaş</button><button class="dg ci" id="gr">${y.im?'Geri dön':'Bitir'}</button></div></div></section>
   <div class="ic dar"><h2>Cevapların</h2><p class="say" style="margin:8px 0 0">Bir soru yanlış geldiyse yanındaki bayrağa bas, doğrusunu yaz.</p>${Q.map((q,i)=>{const g=S[i]===q[2];return `<div class="cv${g?'':' y'}"><i aria-label="${g?'Doğru':'Yanlış'}">${g?'✓':'✗'}</i><div>${q[3]?`<small>${esc(q[3])}</small>`:''}<p>${esc(q[0])}</p>${g?'':`<small>Senin cevabın: ${esc(q[1][S[i]])}</small>`}<small>Doğru cevap: <b>${esc(q[1][q[2]])}</b></small><div id="bf${i}"></div></div><div class="sag"><span class="t">${sn(sr[i])}</span><button class="byr" data-h="${i}" ${bil(q)?'disabled title="Bildirildi" aria-label="Bildirildi"':'title="Hatalı soru bildir" aria-label="Hatalı soru bildir" aria-expanded="false"'}>${BYR}</button></div></div>`}).join('')}</div>`;
   $('#tk').onclick=e=>basla(y,e.target);$('#gr').onclick=()=>history.back();
   $('#pay').onclick=e=>paylas(`Hatırlatgaç, ${y.ad}: ${pt} / ${M} puan, ${ok} doğru, ${sure(tp)}. Sen kaç yaparsın?`,e.target);
@@ -218,12 +222,12 @@ async function paylas(metin,dg){const u=location.href,e=dg.textContent;
 
 function ilrSayfa(){
   const b=eniyi(),t=P.filter(p=>bitti(p,b)).length,en=Object.entries(b),gn=en.filter(([k])=>k.startsWith('gun-')).length,pk=P.flatMap(p=>p.lv.map((_,k)=>b[p.id+':'+k])).filter(x=>x!=null);
-  ana.innerHTML=`<div class="ic"><h1 class="bs1">${ot?esc(ot.ad):'İlerlemen'}</h1><div class="say2"><div><b>${t}</b><span>tamamlanan paket</span></div><div><b>${sayi(pk.reduce((a,x)=>a+x,0))}</b><span>toplam en iyi puan</span></div><div><b>${gn}</b><span>günün yarışması</span></div></div>
-  <div class="ilr">${KAT.map(k=>{const d=k.l.filter(p=>bitti(p,b)).length;return `<a href="#/${k.id}" style="--c:${k.c}"><span>${esc(k.ad)}</span><span class="cub"><i style="width:${d/k.l.length*100}%"></i></span><span>${d} / ${k.l.length}</span></a>`}).join('')}</div>
+  ana.innerHTML=`<div class="ic"><h1 class="bs1">${ot?esc(ot.ad):'İlerlemen'}</h1><div class="say2"><div><b>${t}</b><span>tamamlanan test</span></div><div><b>${sayi(pk.reduce((a,x)=>a+x,0))}</b><span>toplam en iyi puan</span></div><div><b>${gn}</b><span>günün yarışması</span></div></div>
+  <div class="ilr">${KAT.map(k=>{const d=k.say.filter(p=>bitti(p,b)).length;return `<a href="#/${k.id}" style="--c:${k.c}"><span>${esc(k.ad)}</span><span class="cub"><i style="width:${d/k.say.length*100}%"></i></span><span>${d} / ${k.say.length}</span></a>`}).join('')}</div>
   ${ot?`<div class="hsb"><p class="say">Sıralamada her yarışmanın ilk sonucu sayılır. Bu sayfada en iyi puanların görünür. Takma adın bu tarayıcıya bağlıdır; tarayıcı verilerini silersen ona geri dönemezsin.</p><div class="dgs"><a class="dg" href="#/siralama">Sıralamayı gör</a><button class="dg so" id="sil">Takma adımı sil</button></div><p class="hta" id="hs" role="alert"></p></div>`:`<div class="hsb"><p class="say">Bu bilgiler yalnızca bu tarayıcıda duruyor. Takma ad seçersen yeni sonuçların sıralamaya girer.</p><a class="dg" href="#/giris">Takma ad seç</a></div>`}</div>`;
   if(ot){
-    const d=$('#sil');let em=0;d.onclick=async()=>{if(!em){em=1;d.textContent='Evet, kalıcı olarak sil';$('#hs').textContent='Takma adın ve sıralamadaki bütün sonuçların silinir, geri alınamaz.';return}d.disabled=true;
-      try{await istek('/functions/v1/arena',{is:'sil'},await jeton());yaz('ba-bekleyen',[]);otYaz(null);ilrSayfa()}catch(e){d.disabled=false;$('#hs').textContent=mesaj(e)}}}
+    const d=$('#sil');let em=0;d.onclick=async()=>{if(!em){em=1;d.textContent='Evet, kalıcı olarak sil';$('#hs').textContent='Takma adın, sıralamadaki sonuçların ve bu cihazdaki bütün puanların silinir, geri alınamaz.';return}d.disabled=true;
+      try{await istek('/functions/v1/arena',{is:'sil'},await jeton());yaz('ba-bekleyen',[]);yaz('ba-best',{});otYaz(null);ilrSayfa()}catch(e){d.disabled=false;$('#hs').textContent=mesaj(e)}}}
 }
 function girSayfa(){
   if(ot){git('#/ilerleme');return}
@@ -273,10 +277,14 @@ if('scrollRestoration'in history)history.scrollRestoration='manual';
 async function ac(){
   try{const d=await al('veri/liste.json');RAF=d.raf;
     P=d.p.map(([id,t,s,c,k,n,lv,r])=>({id,t,s,c,k,n,lv,r,ara:sade(`${t} ${s} ${d.kat.find(x=>x[0]===k)[1]}`)}));
-    KAT=d.kat.map(([id,tek,ad,c])=>({id,tek,ad,c,l:P.filter(p=>p.k===id)}));for(const p of P)ID[p.id]=p;for(const k of KAT)KS[k.id]=k;
+    KAT=d.kat.map(([id,tek,ad,c])=>({id,tek,ad,c,l:P.filter(p=>p.k===id)}));for(const p of P)ID[p.id]=p;
+    // başka kategoride duran liste filmleri kendi sırasına girer; üçleme paketi filmleri tekrar saydırmaz
+    for(const k of KAT){k.alt=Object.fromEntries(d.ortak?.[k.id]||[]);const no=p=>+((k.alt[p.id]||p.s).match(/^#(\d+)/)?.[1]||0);
+      if(d.ortak?.[k.id]){k.l.push(...Object.keys(k.alt).map(i=>ID[i]));k.l.sort((a,c)=>no(a)-no(c))}k.say=k.l.filter(p=>p.id!=='lotr')}
+    for(const k of KAT)KS[k.id]=k;
     const L=KAT.map(k=>`<a href="#/${k.id}" data-k="${k.id}">${esc(k.ad)}</a>`).join('');$('#kn').innerHTML=L;$('#fn').innerHTML=L+'<a href="#/gunun">Günün yarışması</a><a href="#/siralama">Sıralama</a><a href="#/ilerleme">İlerlemen</a>';
     if(history.state?.oyun)history.replaceState(null,'');yon();gonderBek().catch(()=>{});
-  }catch(e){console.error(e);ana.innerHTML='<div class="ic bos">Paketler yüklenemedi. Bağlantını kontrol et.<br><button class="dg" id="yn">Yeniden dene</button></div>';$('#yn').onclick=ac}
+  }catch(e){console.error(e);ana.innerHTML='<div class="ic bos">Sayfa yüklenemedi. Bağlantını kontrol et.<br><button class="dg" id="yn">Yeniden dene</button></div>';$('#yn').onclick=ac}
 }
 ustYaz();addEventListener('online',()=>gonderBek().catch(()=>{}));
 ac();
