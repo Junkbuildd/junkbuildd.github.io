@@ -24,4 +24,4 @@ Supabase projesi: `BilgiArenasi`. Oyuncu yalnızca takma ad yazar; adın gizli a
 - Sıralamada her yarışmanın yalnızca ilk sonucu sayılır. Karışık yarışma sayılmaz.
 - Hatalı soru bildirimleri `bildirim` tablosuna düşer.
 
-Bir dosya değişince `index.html` içindeki `?v=` değerlerini de değiştir; yoksa tarayıcılar eski kodu kullanabilir.
+Bir dosya değişince `index.html` içindeki `?v=` değerlerini ve `surum.txt` dosyasını da aynı yeni değerle değiştir; yoksa tarayıcılar eski kodu kullanabilir.

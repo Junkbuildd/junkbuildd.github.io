@@ -87,10 +87,14 @@ function anaSayfa(){
   ana.innerHTML=`<section class="afis renk"><div class="ic"><div><p class="slg">Sorgaçlı izlengeç, okurgaçlı bilgeç</p><h1>İzledin, okudun. Peki aklında ne kaldı?</h1>
   <p>${P.length} konuda ${sayi(top)} soru. Her soruda saat yeniden başlar: hem hatırla, hem hızlı ol.</p>
   <div class="dgs"><a class="dg ak" href="#/gunun">Günün yarışması${gb!=null?` · ${gb}`:''}</a><a class="dg ci" href="#/karisik">Karışık 10 soru</a></div></div>
-  <div class="duvar" aria-hidden="true">${VITRIN.map(v=>{const l=v.filter(i=>ID[i]);return `<div class="sut">${[...l,...l].map(i=>`<a tabindex="-1" href="#/paket/${i}" style="background:${ID[i].c}"><img data-p="${i}" alt="" style="visibility:hidden"></a>`).join('')}</div>`}).join('')}</div></div></section>
+  <div class="duvar" aria-hidden="true">${VITRIN.map(v=>{const l=v.filter(i=>ID[i]);return `<div class="sut">${[...l,...l].map(i=>`<a tabindex="-1" href="#/paket/${i}" style="background:${ID[i].c}"><img data-p="${i}" alt="" style="visibility:hidden"></a>`).join('')}</div>`}).join('')}</div></div><button id="kyd"></button></section>
   <div class="ic"><section><div class="bas"><h2>Kategoriler</h2></div><div class="katlar">${KAT.map(k=>{const l=k.say,d=l.filter(p=>bitti(p,b)).length;return `<a href="#/${k.id}" style="--c:${k.c}" aria-label="${esc(k.ad)}, ${adet(k)}">${resimKat(k.id)}<span>${adet(k)}${d?`, ${d} tamam`:''}</span><i class="cub"><i style="width:${d/l.length*100}%"></i></i></a>`}).join('')}</div></section>
   ${KAT.map(k=>`<section class="bol"><div class="bas"><h2>${esc(k.ad)}</h2><a href="#/${k.id}">Hepsi (${k.say.length})</a></div><div class="sira">${k.l.slice(0,12).map(p=>kart(p,b,k.alt)).join('')}</div></section>`).join('')}</div>`;
   $$('.duvar img',ana).forEach(resimle);
+  // sistemde "hareketi azalt" açıksa durarak başlar; oyuncunun düğmeyle seçtiği geçerlidir
+  const dv=$('.duvar'),dg=$('#kyd'),kur=k=>{dv.classList.toggle('dur',!k);dg.innerHTML=k?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Kaydır</span>';dg.setAttribute('aria-label',k?'Kapakları durdur':'Kapakları kaydır')};
+  let ky=oku('ba-kay','')||(matchMedia('(prefers-reduced-motion:reduce)').matches?'yok':'var');kur(ky==='var');
+  dg.onclick=()=>{ky=ky==='var'?'yok':'var';yaz('ba-kay',ky);kur(ky==='var')};
   $$('.sira',ana).forEach(resimler);
 }
 
@@ -288,6 +292,10 @@ async function ac(){
     if(history.state?.oyun)history.replaceState(null,'');yon();gonderBek().catch(()=>{});
   }catch(e){console.error(e);ana.innerHTML='<div class="ic bos">Sayfa yüklenemedi. Bağlantını kontrol et.<br><button class="dg" id="yn">Yeniden dene</button></div>';$('#yn').onclick=ac}
 }
+// Tarayıcı eski sayfayı tuttuysa yenisini bir kez kendisi alır
+async function yeniMi(){try{const r=await fetch('surum.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
+  if(!/^\w{8}$/.test(v)||SURUM==='?v='+v||O||sessionStorage.getItem('ba-surum')===v)return;sessionStorage.setItem('ba-surum',v);await fetch(location.pathname+location.search,{cache:'reload'});if(!O)location.reload()}catch{}}
+yeniMi();
 ustYaz();addEventListener('online',()=>gonderBek().catch(()=>{}));
 ac();
 }
