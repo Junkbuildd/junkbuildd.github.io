@@ -13,7 +13,8 @@ const ANA='#3a2fd0',GUN='#1f5f8a',KAR='#b0382a';
 
 /* ---------- veri ---------- */
 let P=[],KAT=[],RAF={},ID={},KS={};
-const al=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json()};
+const SURUM=new URL(document.currentScript.src).search; // index.html içindeki ?v=… ile aynı
+const al=async u=>{const r=await fetch(u+SURUM);if(!r.ok)throw new Error(u+' '+r.status);return r.json()};
 const depo={};
 const kume=(tur,n)=>depo[tur+n]??=al(`${tur}/${n}.json`).catch(e=>{delete depo[tur+n];throw e});
 const resim={};

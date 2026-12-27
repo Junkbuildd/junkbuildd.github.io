@@ -23,3 +23,5 @@ Supabase projesi: `BilgiArenasi`. Oyuncu yalnızca takma ad yazar; adın gizli a
 - `arena` işlevi takma adı kaydeder, puanı `veri/` içindeki cevaplardan yeniden hesaplar ve takma adı siler. Soru seçimi `oyun.js` içindeki `tohum()` ve `sec()` ile aynı kalmalı.
 - Sıralamada her yarışmanın yalnızca ilk sonucu sayılır. Karışık yarışma sayılmaz.
 - Hatalı soru bildirimleri `bildirim` tablosuna düşer.
+
+Bir dosya değişince `index.html` içindeki `?v=` değerlerini de değiştir; yoksa tarayıcılar eski kodu kullanabilir.
