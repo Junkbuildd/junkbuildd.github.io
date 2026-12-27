@@ -180,10 +180,7 @@ footer p{max-width:80ch}
 .sut:nth-child(2){animation-direction:reverse;animation-duration:54s}.sut:nth-child(3){animation-duration:40s}
 .duvar a{position:relative;flex:none;aspect-ratio:16/10;margin-bottom:14px;border-radius:12px;box-shadow:0 8px 18px rgba(16,8,90,.3)}
 .duvar img{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}
-.duvar.dur .sut,.duvar:hover .sut{animation-play-state:paused}
+.duvar:hover .sut{animation-play-state:paused}
 @keyframes kay{to{transform:translateY(-50%)}}
 @media(max-width:760px){.duvar{margin-top:30px;height:200px;column-gap:10px;transform:rotate(-5deg) scale(1.1);transform-origin:50% 50%}.duvar a{margin-bottom:10px}.sut{margin-top:-20px}}
 @media(max-width:760px){.afis .ic>div:first-child{position:relative;z-index:1;background:var(--ana);box-shadow:0 0 0 30px var(--ana)}.duvar{margin-top:32px;height:210px}}
-.afis{position:relative}
-#kyd{position:absolute;right:16px;bottom:16px;z-index:2;min-width:44px;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;border:0;border-radius:22px;background:rgba(18,12,70,.78);color:#fff;font-weight:700;font-size:15px}
-#kyd svg{width:22px;height:22px;fill:currentColor}#kyd:hover{background:#120c46}#kyd span{padding-right:6px}
