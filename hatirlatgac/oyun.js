@@ -58,8 +58,9 @@ function adBagla(id,sonra){const f=$('#'+id),d=$('.dg',f),h=$('.hta',f),m=d.text
   f.onsubmit=async e=>{e.preventDefault();d.disabled=true;d.textContent='Bekle…';h.textContent='';
     try{await adAl($('input',f).value.trim())}catch(x){if(f.isConnected){h.textContent=mesaj(x);d.disabled=false;d.textContent=m}return}
     if(f.isConnected)sonra()}}
-// Gönderilemeyen sonuçlar burada bekler; takma adı olmayanın yalnızca son sonucu tutulur, ad seçince sıralamaya girer.
-const bekle=x=>{const l=ot?oku('ba-bekleyen',[]).filter(z=>z.test!==x.test):[];yaz('ba-bekleyen',[...l,x].slice(-50))};
+// Gönderilmemiş sonuçlar burada bekler. Takma adı olmayanların sonuçları da birikir, ad seçince hepsi sıralamaya girer.
+// Aynı test ikinci kez oynanırsa ilk sonuç kalır.
+const bekle=x=>{const l=oku('ba-bekleyen',[]);if(!l.some(z=>z.test===x.test))yaz('ba-bekleyen',[...l,x].slice(-200))};
 async function gonderBek(){if(!ot)return;for(const x of oku('ba-bekleyen',[])){let ok=true;try{x.cvp=await istek('/functions/v1/arena',{is:'sonuc',...x},await jeton())}catch(e){ok=e.durum===400;if(!ok)throw e;x.hata=e.kod}
   if(ok)yaz('ba-bekleyen',oku('ba-bekleyen',[]).filter(z=>z.test!==x.test));sonGon[x.test]=x}}
 const sonGon={};
@@ -213,7 +214,7 @@ function bildirForm(dg,q,pk){
     catch(x){$('.hta',f).textContent=mesaj(x);g.disabled=false;g.textContent='Gönder'}}}
 async function siraDurum(y,x){
   const e=$('#srm');if(x.test.startsWith('mix')){e.textContent='Karışık yarışma sıralamaya girmez.';return}
-  bekle(x);if(!ot){e.innerHTML='Sıralamaya girmek için bir takma ad yaz.'+adForm('af','Sıralamaya gir');adBagla('af',()=>siraDurum(y,x));return}
+  bekle(x);if(!ot){const n=oku('ba-bekleyen',[]).length;e.innerHTML=(n>1?`Bekleyen ${n} sonucunla sıralamaya girmek için bir takma ad yaz.`:'Sıralamaya girmek için bir takma ad yaz.')+adForm('af','Sıralamaya gir');adBagla('af',()=>siraDurum(y,x));return}
   e.textContent='Sonuç sıralamaya gönderiliyor…';
   try{await gonderBek();const g=sonGon[x.test];if(g?.hata){e.textContent=g.hata==='gun_gecti'?'Bu günün yarışması kapandı, sonuç sıralamaya girmedi.':g.hata==='cok_hizli'?'Cevaplar çok hızlı geldiği için sonuç sıralamaya girmedi.':'Bu sonuç sıralamaya alınamadı.';return}
     const l=await sirala('test',x.test),b=l.find(z=>z.ben);if(b&&g?.cvp?.ilk)y.sira=b.sira;else y.sira=0;if(b&&e.isConnected)e.innerHTML=g?.cvp?.ilk?`Sıralamada <b>${b.sira}. sıradasın</b>.`:`Sıralamada ilk oynayışın sayılır: <b>${b.puan} puan, ${b.sira}. sıra</b>.`}
@@ -253,9 +254,13 @@ async function sonucKarti({ad,alt,c,resim,pt,M,ok,dogru,sure:sr,sira}){
   sayilar(x,[[sure(sr),'toplam süre'],[sn(sr/n),'soru başına'],...(ot?[[ot.ad,sira?`${sira}. sırada`:'takma ad']]:[])],1108);
   altlik(x,'Sen kaç yaparsın?');return cv}
 
-async function toplamKarti(sira){
-  const b=eniyi(),[cv,x]=await tuval(),oy=P.filter(p=>basladi(p,b)),en=p=>Math.max(...p.lv.map((_,k)=>b[p.id+':'+k]??-1));
-  const tp=oy.reduce((a,p)=>a+p.lv.reduce((t,_,k)=>t+(b[p.id+':'+k]||0),0),0),ts=P.filter(p=>bitti(p,b)).length,gn=Object.keys(b).filter(k=>k.startsWith('gun-')).length;
+// Takma adı olanın puanı sıralamadakiyle aynı kaynaktan gelir (her testin ilk sonucu); adı olmayanınki cihazdan.
+async function puanlarim(){if(ot){const h=await istek('/rest/v1/rpc/hesabim',{},await jeton());if(h&&Object.keys(h.sonuclar).length)return h.sonuclar}return eniyi()}
+const toplam=b=>Object.entries(b).reduce((a,[k,v])=>a+(k.startsWith('mix')?0:v),0);
+
+async function toplamKarti(b,sira){
+  const [cv,x]=await tuval(),oy=P.filter(p=>basladi(p,b)),en=p=>Math.max(...p.lv.map((_,k)=>b[p.id+':'+k]??-1));
+  const tp=toplam(b),ks=Object.keys(b),gn=ks.filter(k=>k.startsWith('gun-')).length,ts=ks.filter(k=>!/^(gun|mix)-?/.test(k)).length;
   x.fillStyle=ANA;x.fillRect(0,0,GEN,YUK);
   // duvarda önce en yüksek puan aldığı testlerin kapakları
   const l=oy.slice().sort((a,c)=>en(c)-en(a)).slice(0,12);for(const i of VITRIN.flat())if(l.length<12&&ID[i]&&!l.includes(ID[i]))l.push(ID[i]);
@@ -265,7 +270,7 @@ async function toplamKarti(sira){
   x.restore();kutu(x,0,520,GEN,900,[56,56,0,0],'#fff');
   ya(x,ot?ot.ad:'Aklımda bu kadar kalmış',80,614,54,{k:850,en:920});
   const w=ya(x,sayi(tp),72,800,190,{r:ANA,en:700});ya(x,'puan',92+w,800,52,{k:700,r:'#5a5d69',en:200});
-  sayilar(x,[[ts,'tamamlanan test'],[gn,'günün yarışması'],...(sira?[[sira+'.','genel sıralama']]:[])],880);
+  sayilar(x,[[ts,'test'],[gn,'günün yarışması'],...(sira?[[sira+'.','tüm zamanlar sırası']]:[])],880);
   const kt=KAT.map(k=>[k,k.say.filter(p=>bitti(p,b)).length]).filter(z=>z[1]).sort((a,c)=>c[1]-a[1]).slice(0,4),mx=Math.max(1,...kt.map(z=>z[1]));
   kt.forEach(([k,d],j)=>{const y=984+j*54;ya(x,k.ad,80,y+27,30,{k:600,f:'Inter',en:290});kutu(x,390,y+4,500,28,14,'#ececf2');kutu(x,390,y+4,Math.max(28,500*d/mx),28,14,k.c);ya(x,d+' '+BIR[k.id][0],1000,y+27,28,{k:700,f:'Inter',h:'right',en:104})});
   altlik(x,'Sende kaç puan var?');return cv}
@@ -275,7 +280,7 @@ async function kartGoster(yap,metin,dosya){
   d.innerHTML='<div class="kri"><p class="say">Kart hazırlanıyor…</p></div><div class="dgs"></div><button class="kpt" aria-label="Kapat">✕</button>';document.body.append(d);d.showModal();
   let u='';const kapa=()=>d.close();d.onclose=()=>{if(u)URL.revokeObjectURL(u);removeEventListener('hashchange',kapa);d.remove()};addEventListener('hashchange',kapa);
   $('.kpt',d).onclick=kapa;d.onclick=e=>{if(e.target===d)kapa()};
-  let bl;try{const cv=await yap();bl=await new Promise(ok=>cv.toBlob(ok,'image/png'));if(!bl)throw 0}catch(e){console.error(e);$('.kri',d).innerHTML='<p class="say">Kart hazırlanamadı, yeniden dene.</p>';return}
+  let bl;try{const cv=await yap();bl=await new Promise(ok=>cv.toBlob(ok,'image/png'));if(!bl)throw 0;if(typeof metin==='function')metin=metin()}catch(e){console.error(e);$('.kri',d).innerHTML='<p class="say">Kart hazırlanamadı. Bağlantını kontrol edip yeniden dene.</p>';return}
   if(!d.isConnected)return;u=URL.createObjectURL(bl);$('.kri',d).innerHTML=`<img src="${u}" alt="${esc(metin)}">`;
   const f=new File([bl],dosya,{type:'image/png'}),tl=adres(),k=$('.dgs',d),ek=(ad,s,is)=>{const b=document.createElement('button');b.className='dg '+s;b.textContent=ad;b.onclick=()=>is(b);k.append(b)};
   const bil=(b,m)=>{const e=b.dataset.e??=b.textContent;b.textContent=m;setTimeout(()=>b.textContent=e,2000)};
@@ -285,15 +290,16 @@ async function kartGoster(yap,metin,dosya){
   if(!dos&&window.ClipboardItem)ek('Resmi kopyala','so',async b=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':bl})]);bil(b,'Kopyalandı')}catch{bil(b,'Kopyalanamadı')}});
   ek('Yazıyı ve linki kopyala','so',async b=>{try{await navigator.clipboard.writeText(metin+' '+tl);bil(b,'Kopyalandı')}catch{bil(b,'Kopyalanamadı')}});
   $('button',k).focus()}
-async function toplamPaylas(){let sr=0;const b=eniyi(),tp=P.reduce((a,p)=>a+p.lv.reduce((t,_,k)=>t+(b[p.id+':'+k]||0),0),0),h=location.hash;
-  kartGoster(async()=>{if(ot)sr=(await sirala('genel').catch(()=>[])).find(z=>z.ben)?.sira||0;return toplamKarti(sr)},`Hatırlatgaç'ta ${sayi(tp)} puan topladım. Sen ne kadar hatırlıyorsun?`,'hatirlatgac-toplam.png')}
+function toplamPaylas(){let tp=0;
+  kartGoster(async()=>{const[b,l]=await Promise.all([puanlarim(),ot?sirala('genel'):[]]);tp=toplam(b);return toplamKarti(b,l.find(z=>z.ben)?.sira||0)},()=>`Hatırlatgaç'ta ${sayi(tp)} puan topladım. Sen ne kadar hatırlıyorsun?`,'hatirlatgac-toplam.png')}
 
 function ilrSayfa(){
   const b=eniyi(),t=P.filter(p=>bitti(p,b)).length,en=Object.entries(b),gn=en.filter(([k])=>k.startsWith('gun-')).length,pk=P.flatMap(p=>p.lv.map((_,k)=>b[p.id+':'+k])).filter(x=>x!=null);
-  ana.innerHTML=`<div class="ic"><h1 class="bs1">${ot?esc(ot.ad):'İlerlemen'}</h1><div class="say2"><div><b>${t}</b><span>tamamlanan test</span></div><div><b>${sayi(pk.reduce((a,x)=>a+x,0))}</b><span>toplam en iyi puan</span></div><div><b>${gn}</b><span>günün yarışması</span></div></div>${pk.length?'<button class="dg" id="tpl" style="margin:-10px 0 30px">Toplam puanımı paylaş</button>':''}
+  ana.innerHTML=`<div class="ic"><h1 class="bs1">${ot?esc(ot.ad):'İlerlemen'}</h1><div class="say2"><div><b>${t}</b><span>tamamlanan test</span></div><div><b id="tpn">${ot?'…':sayi(toplam(b))}</b><span>${ot?'sıralama puanı':'toplam puan'}</span></div><div><b>${gn}</b><span>günün yarışması</span></div></div>${pk.length?'<button class="dg" id="tpl" style="margin:-10px 0 30px">Toplam puanımı paylaş</button>':''}
   <div class="ilr">${KAT.map(k=>{const d=k.say.filter(p=>bitti(p,b)).length;return `<a href="#/${k.id}" style="--c:${k.c}"><span>${esc(k.ad)}</span><span class="cub"><i style="width:${d/k.say.length*100}%"></i></span><span>${d} / ${k.say.length}</span></a>`}).join('')}</div>
-  ${ot?`<div class="hsb"><p class="say">Sıralamada her yarışmanın ilk sonucu sayılır. Bu sayfada en iyi puanların görünür. Takma adın bu tarayıcıya bağlıdır; tarayıcı verilerini silersen ona geri dönemezsin.</p><div class="dgs"><a class="dg" href="#/siralama">Sıralamayı gör</a><button class="dg so" id="sil">Takma adımı sil</button></div><p class="hta" id="hs" role="alert"></p></div>`:`<div class="hsb"><p class="say">Bu bilgiler yalnızca bu tarayıcıda duruyor. Takma ad seçersen yeni sonuçların sıralamaya girer.</p><a class="dg" href="#/giris">Takma ad seç</a></div>`}</div>`;
+  ${ot?`<div class="hsb"><p class="say">Sıralamada her yarışmanın ilk sonucu sayılır. Testlerin üstünde en iyi puanın yazar, tekrar oynayınca o değişir ama sıralama puanın değişmez. Takma adın bu tarayıcıya bağlıdır; tarayıcı verilerini silersen ona geri dönemezsin.</p><div class="dgs"><a class="dg" href="#/siralama">Sıralamayı gör</a><button class="dg so" id="sil">Takma adımı sil</button></div><p class="hta" id="hs" role="alert"></p></div>`:`<div class="hsb"><p class="say">Bu bilgiler yalnızca bu tarayıcıda duruyor. Takma ad seçersen yeni sonuçların sıralamaya girer.</p><a class="dg" href="#/giris">Takma ad seç</a></div>`}</div>`;
   if(pk.length)$('#tpl').onclick=toplamPaylas;
+  if(ot){const e=$('#tpn');sirala('genel').then(l=>e.textContent=sayi(l.find(z=>z.ben)?.puan||0),()=>e.textContent='–')}
   if(ot){
     const d=$('#sil');let em=0;d.onclick=async()=>{if(!em){em=1;d.textContent='Evet, kalıcı olarak sil';$('#hs').textContent='Takma adın, sıralamadaki sonuçların ve bu cihazdaki bütün puanların silinir, geri alınamaz.';return}d.disabled=true;
       try{await istek('/functions/v1/arena',{is:'sil'},await jeton());yaz('ba-bekleyen',[]);yaz('ba-best',{});otYaz(null);ilrSayfa()}catch(e){d.disabled=false;$('#hs').textContent=mesaj(e)}}}
